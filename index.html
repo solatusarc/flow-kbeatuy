@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flow K-Beauty — Korean Skincare</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Lenis CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.23/dist/lenis.css" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple:   #6C4EFF;
+      --dark-purple: #4B2AC5;
+      --lavender: #BFA2FF;
+      --soft-lav: #E9DFFF;
+      --bg:       #FAF8FF;
+      --card:     #FFFFFF;
+      --heading:  #1B133F;
+      --body:     #666666;
+      --gold:     #FFB800;
+    }
+
+    html { scroll-behavior: auto; }
+    body {
+      background: var(--bg);
+      color: var(--body);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    h1, h2, h3, h4 { font-family: 'Playfair Display', serif; color: var(--heading); }
+
+    /* ── Custom Cursor ── */
+    #cursor {
+      position: fixed; top: 0; left: 0; width: 12px; height: 12px;
+      background: var(--purple); border-radius: 50%; pointer-events: none;
+      z-index: 9999; transform: translate(-50%,-50%); transition: transform .1s;
+    }
+    #cursor-ring {
+      position: fixed; top: 0; left: 0; width: 36px; height: 36px;
+      border: 2px solid var(--purple); border-radius: 50%; pointer-events: none;
+      z-index: 9998; transform: translate(-50%,-50%); transition: transform .15s, opacity .3s;
+      opacity: .5;
+    }
+
+    /* ── NAVBAR ── */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px; height: 72px;
+      background: rgba(250,248,255,.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(108,78,255,.08);
+      transition: background .3s;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo img { height: 150px; object-fit: contain; }
+    .nav-logo span { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--heading); font-weight: 700; }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a { text-decoration: none; color: var(--heading); font-size: .875rem; font-weight: 500; transition: color .2s; }
+    .nav-links a:hover { color: var(--purple); }
+    .nav-icons { display: flex; gap: 20px; align-items: center; }
+    .nav-icons button {
+      background: none; border: none; cursor: none; color: var(--heading);
+      font-size: 1.1rem; transition: color .2s; padding: 4px;
+    }
+    .nav-icons button:hover { color: var(--purple); }
+    .nav-toggle {
+      display: none; background: none; border: none; cursor: none;
+      width: 32px; height: 24px; position: relative; flex-shrink: 0;
+    }
+    .nav-toggle span {
+      position: absolute; left: 0; width: 100%; height: 2px;
+      background: var(--heading); border-radius: 2px;
+      transition: transform .3s ease, opacity .3s ease, top .3s ease;
+    }
+    .nav-toggle span:nth-child(1) { top: 2px; }
+    .nav-toggle span:nth-child(2) { top: 11px; }
+    .nav-toggle span:nth-child(3) { top: 20px; }
+    .nav-toggle.open span:nth-child(1) { top: 11px; transform: rotate(45deg); }
+    .nav-toggle.open span:nth-child(2) { opacity: 0; }
+    .nav-toggle.open span:nth-child(3) { top: 11px; transform: rotate(-45deg); }
+
+    #mobile-menu {
+      position: fixed; top: 60px; left: 0; right: 0; bottom: 0; z-index: 99;
+      background: rgba(250,248,255,.98); backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex; flex-direction: column;
+      padding: 24px 28px 40px;
+      transform: translateX(100%); opacity: 0;
+      transition: transform .35s ease, opacity .3s ease;
+      pointer-events: none;
+    }
+    #mobile-menu.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+    #mobile-menu a {
+      text-decoration: none; color: var(--heading);
+      font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 600;
+      padding: 16px 0; border-bottom: 1px solid rgba(108,78,255,.1);
+    }
+    .cart-btn {
+      background: var(--purple) !important; color: white !important;
+      border-radius: 50% !important; width: 36px; height: 36px;
+      display: flex !important; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .cart-count {
+      position: absolute; top: -4px; right: -4px;
+      background: var(--gold); color: #fff; font-size: .6rem; font-weight: 700;
+      width: 16px; height: 16px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── HERO ── */
+    #hero-wrap {
+      height: 550vh; position: relative;
+    }
+    #hero-sticky {
+      position: sticky; top: 0; height: 100vh; overflow: hidden;
+    }
+    #hero-video {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; z-index: 0;
+    }
+    #hero-content {
+      position: absolute; inset: 0; z-index: 4;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 0 8% 0 8%; max-width: 700px;
+    }
+    .hero-discover { font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; color: var(--heading); margin-bottom: 16px; }
+    #hero-content h1 { font-size: clamp(2.8rem, 5vw, 4.5rem); color: var(--heading); line-height: 1.1; margin-bottom: 20px; }
+    #hero-content p { font-size: 1.05rem; color: var(--body); max-width: 440px; margin-bottom: 36px; line-height: 1.7; }
+    .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn-primary {
+      padding: 14px 32px; background: var(--purple); color: #fff;
+      border: none; border-radius: 50px; font-weight: 600; font-size: .9rem;
+      cursor: none; transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 8px 30px rgba(108,78,255,.45);
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(108,78,255,.55); }
+    .btn-outline {
+      padding: 14px 32px; background: rgba(255,255,255,.55);
+      color: var(--heading); border: 1.5px solid rgba(27,19,63,.25);
+      border-radius: 50px; font-weight: 600; font-size: .9rem;
+      cursor: none; backdrop-filter: blur(8px);
+      transition: background .2s;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,.8); }
+    .hero-social-proof {
+      position: absolute; bottom: 40px; left: 8%; z-index: 4;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .avatar-stack { display: flex; }
+    .avatar-stack img {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 2px solid white; margin-left: -10px; object-fit: cover;
+    }
+    .avatar-stack img:first-child { margin-left: 0; }
+    .proof-text { color: rgba(255,255,255,.85); font-size: .8rem; }
+    .proof-text strong { color: #fff; }
+    /* ── TRUST BAR ── */
+    #trust-bar {
+      background: var(--bg); padding: 20px 48px;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .trust-bar-inner {
+      display: flex; align-items: center;
+      background: #fff;
+      border: 1.5px solid rgba(108,78,255,.13);
+      border-radius: 60px;
+      padding: 0 8px;
+      box-shadow: 0 2px 16px rgba(108,78,255,.06);
+    }
+    .trust-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 28px;
+    }
+    .trust-item + .trust-item {
+      border-left: 1.5px solid rgba(108,78,255,.13);
+    }
+    .trust-icon {
+      width: 36px; height: 36px; flex-shrink: 0;
+      color: var(--purple);
+    }
+    .trust-text-wrap { display: flex; flex-direction: column; gap: 1px; }
+    .trust-title { font-size: .82rem; font-weight: 700; color: var(--heading); white-space: nowrap; }
+    .trust-sub   { font-size: .72rem; font-weight: 400; color: var(--body);    white-space: nowrap; }
+    @media (max-width: 768px) {
+      .trust-bar-inner { border-radius: 20px; flex-wrap: wrap; }
+      .trust-item { padding: 12px 16px; }
+      .trust-item + .trust-item { border-left: none; border-top: 1.5px solid rgba(108,78,255,.13); }
+    }
+
+
+    /* ── SECTIONS SHARED ── */
+    .section-header { text-align: center; margin-bottom: 56px; }
+    .section-header h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); margin-bottom: 12px; }
+    .section-header p { color: var(--body); max-width: 480px; margin: 0 auto; line-height: 1.7; }
+
+    /* ── PRODUCT GRID ── */
+    .product-section { padding: 80px 48px; background: var(--bg); }
+    .section-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; }
+    .section-top h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); color: var(--heading); }
+    .view-all {
+      color: var(--purple); font-weight: 600; font-size: .82rem; text-decoration: none;
+      border: 1.5px solid var(--purple); border-radius: 20px; padding: 7px 18px;
+      transition: background .2s, color .2s;
+    }
+    .view-all:hover { background: var(--purple); color: white; }
+    .product-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+    .product-card {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 2px 16px rgba(27,19,63,.07);
+      overflow: hidden; transition: transform .28s, box-shadow .28s; cursor: none;
+    }
+    .product-card:hover { transform: translateY(-6px); box-shadow: 0 12px 36px rgba(108,78,255,.14); }
+    .product-img {
+      aspect-ratio: 1/1; background: #f9f7ff;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; padding: 12px;
+    }
+    .product-img img {
+      width: 100%; height: 100%; object-fit: contain;
+      transition: transform .4s;
+    }
+    .product-card:hover .product-img img { transform: scale(1.06); }
+    .wish-btn {
+      position: absolute; top: 10px; right: 10px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: white; border: none; cursor: none;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,.1); transition: transform .2s;
+    }
+    .wish-btn:hover { transform: scale(1.15); }
+    .wish-btn svg { width: 14px; height: 14px; }
+    .product-info { padding: 14px 14px 16px; }
+    .product-info h4 {
+      font-family: 'Inter', sans-serif; font-size: .875rem;
+      font-weight: 700; color: var(--heading); margin-bottom: 3px;
+    }
+    .product-info .sub { font-size: .75rem; color: var(--body); margin-bottom: 10px; }
+    .product-price { margin-bottom: 12px; }
+    .price { font-weight: 700; font-size: .95rem; color: var(--heading); }
+    .price-old { font-size: .8rem; color: #bbb; text-decoration: line-through; margin-left: 6px; }
+    .add-cart-btn {
+      width: 100%; padding: 9px 0;
+      background: transparent; color: var(--purple);
+      border: 1.5px solid var(--purple); border-radius: 10px;
+      font-size: .8rem; font-weight: 600; cursor: none;
+      transition: background .2s, color .2s;
+    }
+    .add-cart-btn:hover { background: var(--purple); color: white; }
+
+    /* ── REVIEWS ── */
+    #reviews { padding: 100px 48px; background: linear-gradient(180deg, var(--bg) 0%, var(--soft-lav) 100%); }
+    .reviews-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 48px; }
+    .reviews-rating { display: flex; align-items: center; gap: 12px; }
+    .rating-big { font-size: 2.5rem; font-weight: 700; color: var(--heading); }
+    .rating-meta .stars-big { color: var(--gold); font-size: 1rem; }
+    .rating-meta p { font-size: .8rem; color: var(--body); }
+    .review-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .review-card {
+      background: rgba(255,255,255,.7); backdrop-filter: blur(12px);
+      border: 1px solid rgba(108,78,255,.12); border-radius: 20px;
+      padding: 28px; transition: transform .3s;
+    }
+    .review-card:hover { transform: translateY(-4px); }
+    .review-avatar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .review-avatar img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+    .reviewer-name { font-weight: 600; font-size: .9rem; color: var(--heading); }
+    .reviewer-loc { font-size: .75rem; color: var(--body); }
+    .review-text { font-size: .875rem; line-height: 1.7; color: var(--body); margin-top: 8px; font-style: italic; }
+
+
+    /* ── K-BEAUTY ROUTINE ── */
+    #routine { padding: 80px 48px; background: var(--bg); }
+    #routine .section-header { margin-bottom: 48px; }
+    #routine .section-header h2 { font-size: clamp(1.6rem, 2.4vw, 2.2rem); }
+    #routine .section-header h2 strong { color: var(--purple); font-weight: 700; }
+    .routine-timeline {
+      display: flex; align-items: flex-start; justify-content: center;
+      gap: 0; position: relative;
+    }
+    .routine-step {
+      flex: 1; max-width: 200px; text-align: center;
+      display: flex; flex-direction: column; align-items: center;
+      position: relative;
+    }
+    /* dotted connector line between steps */
+    .routine-step:not(:last-child)::after {
+      content: '';
+      position: absolute; top: 70px; left: 50%; right: -50%;
+      height: 2px;
+      background-image: repeating-linear-gradient(90deg, var(--lavender) 0, var(--lavender) 6px, transparent 6px, transparent 14px);
+      z-index: 0;
+    }
+    .step-img-wrap {
+      width: 130px; height: 130px; border-radius: 50%;
+      background: var(--soft-lav); overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px; position: relative; z-index: 1;
+      box-shadow: 0 4px 20px rgba(108,78,255,.12);
+    }
+    .step-img-wrap img { width: 85%; height: 85%; object-fit: contain; mix-blend-mode: multiply; }
+    .step-num {
+      font-size: .78rem; font-weight: 700; color: var(--purple);
+      letter-spacing: .06em; margin-bottom: 6px;
+    }
+    .step-name { font-size: 1rem; font-weight: 700; color: var(--heading); margin-bottom: 6px; }
+    .step-desc { font-size: .8rem; color: var(--body); line-height: 1.55; max-width: 140px; }
+
+    /* ── POWER INGREDIENTS BANNER ── */
+    #power-banner { padding: 40px 48px; background: var(--bg); }
+    .power-inner {
+      position: relative; border-radius: 24px; overflow: hidden; height: 300px;
+    }
+    .power-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center;
+    }
+    .power-left {
+      position: absolute; left: 48px; top: 50%; transform: translateY(-50%);
+      z-index: 2;
+    }
+    .power-pre {
+      font-size: 1.25rem; color: rgba(255,255,255,.9); font-weight: 400;
+      margin-bottom: 6px; display: block;
+    }
+    .power-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 3.2vw, 3.4rem);
+      font-weight: 700; color: #fff; line-height: 1.1; margin-bottom: 16px;
+      white-space: nowrap;
+    }
+    .power-desc {
+      font-size: 1rem; color: rgba(255,255,255,.85);
+      line-height: 1.65; margin-bottom: 28px; max-width: 260px;
+    }
+    .power-btn {
+      display: inline-block; padding: 13px 34px;
+      background: rgba(255,255,255,.18); color: #fff;
+      border: 1.5px solid rgba(255,255,255,.6); border-radius: 8px;
+      font-size: 1rem; font-weight: 600; cursor: none;
+      backdrop-filter: blur(6px); transition: background .2s;
+    }
+    .power-btn:hover { background: rgba(255,255,255,.3); }
+    .power-labels {
+      position: absolute; right: 6%; bottom: 12%;
+      z-index: 2; display: flex; gap: 52px;
+    }
+    .power-label-item {
+      text-align: center; color: #fff;
+      font-size: .95rem; font-weight: 600;
+      text-shadow: 0 1px 6px rgba(80,40,160,.5);
+    }
+    @media (max-width: 768px) {
+      #power-banner { padding: 20px; }
+      .power-left { left: 20px; max-width: 200px; }
+      .power-labels { gap: 20px; right: 2%; }
+      .power-label-item { font-size: .65rem; }
+    }
+
+
+    /* ── SPECIAL OFFER ── */
+    #offer { padding: 40px 48px; background: var(--bg); }
+    .offer-banner {
+      position: relative; border-radius: 24px; overflow: hidden; height: 300px;
+      background: linear-gradient(120deg, #7B5CE5 0%, #9B7BE8 55%, #B39DEB 100%);
+    }
+    .offer-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center;
+    }
+    .offer-left {
+      position: absolute; left: 48px; top: 50%; transform: translateY(-50%);
+      z-index: 2;
+    }
+    .offer-label {
+      font-size: 1.15rem; color: rgba(255,255,255,.9); font-weight: 500;
+      margin-bottom: 10px; display: block;
+    }
+    .offer-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.6rem, 3.8vw, 3.8rem);
+      font-weight: 700; color: #fff; line-height: 1.05; margin-bottom: 8px;
+    }
+    .offer-sub {
+      font-size: 1.15rem; color: rgba(255,255,255,.9); margin-bottom: 28px;
+    }
+    .offer-shop-btn {
+      display: inline-block; padding: 14px 36px;
+      background: #fff; color: var(--heading);
+      border: none; border-radius: 10px;
+      font-size: 1.05rem; font-weight: 700; cursor: none;
+      transition: opacity .2s;
+    }
+    .offer-shop-btn:hover { opacity: .88; }
+    .offer-right {
+      position: absolute; right: 48px; top: 50%; transform: translateY(-50%);
+      z-index: 2; display: flex; flex-direction: column; align-items: flex-end;
+    }
+    .offer-ends-label {
+      font-size: 1.05rem; color: rgba(255,255,255,.92);
+      margin-bottom: 14px;
+    }
+    .countdown { display: flex; gap: 12px; }
+    .count-box { text-align: center; }
+    .count-num {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; font-weight: 700; color: var(--heading);
+      background: rgba(255,255,255,.92);
+      width: 68px; height: 68px; border-radius: 12px;
+    }
+    .count-label {
+      font-size: .8rem; color: rgba(255,255,255,.9);
+      margin-top: 6px; text-align: center;
+    }
+    @media (max-width: 768px) {
+      .offer-banner { height: auto; padding: 32px 20px 28px; }
+      .offer-left, .offer-right { position: static; transform: none; }
+      .offer-right { align-items: flex-start; margin-top: 20px; }
+    }
+
+    /* ── ABOUT ── */
+    #about { padding: 60px 48px; background: var(--bg); }
+    .about-card {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+      background: #fff; border-radius: 24px;
+      box-shadow: 0 4px 32px rgba(27,19,63,.08);
+      padding: 40px; align-items: start;
+    }
+    .about-left h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); color: var(--heading); margin-bottom: 12px; }
+    .about-left > p { font-size: .88rem; color: var(--body); line-height: 1.7; margin-bottom: 24px; }
+    .about-features { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+    .about-feat { display: flex; gap: 14px; align-items: flex-start; }
+    .feat-icon {
+      width: 38px; height: 38px; border-radius: 50%; background: var(--soft-lav);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; color: var(--purple);
+    }
+    .feat-icon svg { width: 18px; height: 18px; }
+    .feat-text strong { display: block; font-size: .88rem; font-weight: 700; color: var(--heading); margin-bottom: 2px; }
+    .feat-text span { font-size: .78rem; color: var(--body); }
+    .about-divider { border: none; border-top: 1.5px solid var(--soft-lav); margin: 20px 0; }
+    .about-contacts { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+    .about-contact-item { display: flex; gap: 12px; align-items: flex-start; }
+    .contact-icon {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--soft-lav);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; color: var(--purple);
+    }
+    .contact-icon svg { width: 15px; height: 15px; }
+    .about-contact-item p { font-size: .82rem; color: var(--body); line-height: 1.5; margin: 0; }
+    .directions-btn {
+      width: 100%; padding: 13px; background: var(--purple); color: white;
+      border: none; border-radius: 10px; font-size: .9rem; font-weight: 600;
+      cursor: none; transition: opacity .2s;
+    }
+    .directions-btn:hover { opacity: .88; }
+    .about-right { display: flex; flex-direction: column; gap: 16px; }
+    .about-shop-img { border-radius: 16px; overflow: hidden; }
+    .about-shop-img img { width: 100%; height: 220px; object-fit: cover; display: block; }
+    .about-map { border-radius: 16px; overflow: hidden; height: 200px; }
+    .about-map iframe { width: 100%; height: 100%; border: none; display: block; }
+    @media (max-width: 768px) {
+      .about-card { grid-template-columns: 1fr; padding: 24px; }
+    }
+
+    /* ── CART DRAWER ── */
+    #cart-drawer {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+      background: white; border-radius: 24px 24px 0 0;
+      box-shadow: 0 -8px 60px rgba(27,19,63,.12);
+      transform: translateY(100%); transition: transform .4s cubic-bezier(.25,.46,.45,.94);
+      padding: 28px 32px 32px;
+    }
+    #cart-drawer.open { transform: translateY(0); }
+    .cart-handle { width: 40px; height: 4px; background: #ddd; border-radius: 2px; margin: 0 auto 20px; }
+    .cart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .cart-header h3 { font-size: 1.1rem; }
+    .cart-close { background: none; border: none; font-size: 1.4rem; cursor: none; color: var(--heading); }
+    .cart-item { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--soft-lav); }
+    .cart-item-img { width: 72px; height: 72px; background: var(--soft-lav); border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .cart-item-img img { width: 56px; height: 56px; object-fit: contain; }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-weight: 600; font-size: .9rem; color: var(--heading); margin-bottom: 4px; }
+    .cart-qty { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .qty-btn { width: 26px; height: 26px; border: 1px solid var(--lavender); border-radius: 6px; background: white; cursor: none; font-size: .9rem; color: var(--purple); }
+    .cart-total { display: flex; justify-content: space-between; padding: 20px 0; font-weight: 700; color: var(--heading); font-size: 1rem; }
+    .checkout-btn {
+      width: 100%; padding: 16px; background: var(--purple); color: white;
+      border: none; border-radius: 50px; font-size: 1rem; font-weight: 600;
+      cursor: none; transition: opacity .2s;
+    }
+    .checkout-btn:hover { opacity: .9; }
+
+    /* ── NEWSLETTER ── */
+    #newsletter {
+      padding: 100px 48px; text-align: center;
+      background: linear-gradient(135deg, var(--purple) 0%, var(--dark-purple) 100%);
+      position: relative; overflow: hidden;
+    }
+    #newsletter h2 { color: white; font-size: clamp(1.8rem, 3vw, 2.6rem); margin-bottom: 12px; }
+    #newsletter p { color: rgba(255,255,255,.8); max-width: 440px; margin: 0 auto 36px; line-height: 1.7; }
+    .nl-form { display: flex; max-width: 440px; margin: 0 auto; background: white; border-radius: 50px; overflow: hidden; box-shadow: 0 8px 40px rgba(0,0,0,.2); }
+    .nl-form input { flex: 1; border: none; outline: none; padding: 14px 24px; font-size: .9rem; font-family: 'Inter', sans-serif; }
+    .nl-form button { padding: 12px 28px; background: var(--purple); color: white; border: none; font-weight: 600; cursor: none; font-size: .875rem; }
+    .nl-perks { display: flex; justify-content: center; gap: 32px; margin-top: 28px; flex-wrap: wrap; }
+    .nl-perk { color: rgba(255,255,255,.8); font-size: .8rem; display: flex; align-items: center; gap: 6px; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--heading); color: rgba(255,255,255,.7);
+      padding: 72px 48px 32px;
+    }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 56px; }
+    .footer-brand img { height: 32px; filter: brightness(0) invert(1); margin-bottom: 16px; }
+    .footer-brand p { font-size: .85rem; line-height: 1.7; max-width: 240px; }
+    .footer-social { display: flex; gap: 12px; margin-top: 20px; }
+    .footer-social a {
+      width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.1);
+      display: flex; align-items: center; justify-content: center; color: white;
+      text-decoration: none; font-size: .9rem; transition: background .2s;
+    }
+    .footer-social a:hover { background: var(--purple); }
+    .footer-col h4 { color: white; font-family: 'Inter', sans-serif; font-size: .875rem; font-weight: 700; margin-bottom: 20px; letter-spacing: .05em; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col a { color: rgba(255,255,255,.6); text-decoration: none; font-size: .85rem; transition: color .2s; }
+    .footer-col a:hover { color: white; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,.1); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; font-size: .8rem; flex-wrap: wrap; gap: 12px; }
+    .footer-bottom-links { display: flex; gap: 20px; }
+    .footer-bottom-links a { color: rgba(255,255,255,.5); text-decoration: none; transition: color .2s; }
+    .footer-bottom-links a:hover { color: white; }
+    .footer-trust-badges { display: flex; gap: 12px; margin-top: 40px; }
+    .ftb { background: rgba(255,255,255,.08); border-radius: 8px; padding: 8px 12px; font-size: .75rem; color: rgba(255,255,255,.7); display: flex; align-items: center; gap: 6px; }
+
+
+    /* ── SCROLL INDICATOR ── */
+    #scroll-progress {
+      position: fixed; top: 0; left: 0; height: 3px; background: var(--purple);
+      z-index: 999; transition: width .1s;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1200px) {
+      .product-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 1024px) {
+      .product-grid { grid-template-columns: repeat(3, 1fr); }
+      .footer-grid { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      #navbar { padding: 0 20px; height: 60px; }
+      .nav-links { display: none; }
+      .nav-toggle { display: block; }
+      .nav-logo img { height: 42px; }
+
+      /* Hero mobile */
+      #hero-wrap { height: 280vh; }
+      #hero-sticky { height: 100svh; }
+      #hero-video { object-fit: cover; object-position: 62% center; }
+      #hero-content {
+        justify-content: flex-end;
+        padding: 0 24px 110px;
+        max-width: 100%;
+        background: linear-gradient(to top, rgba(250,248,255,.9) 0%, rgba(250,248,255,.4) 55%, transparent 100%);
+      }
+      #hero-content h1 { font-size: clamp(2rem, 9vw, 2.8rem); }
+      #hero-content p { font-size: .9rem; margin-bottom: 24px; max-width: 100%; }
+      .hero-btns { gap: 12px; }
+      .hero-btns button { flex: 1; min-width: 140px; padding: 14px 18px; }
+      .hero-social-proof { left: 24px; bottom: 24px; right: 24px; }
+      .proof-text { color: var(--body); }
+      .proof-text strong { color: var(--heading); }
+
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .product-section { padding: 60px 20px; }
+      .review-grid { grid-template-columns: 1fr; }
+      #offer, #about { grid-template-columns: 1fr; }
+      .routine-timeline::before { display: none; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .product-section, #reviews, #routine, #about, #offer, #power-banner { padding: 60px 20px; }
+      #newsletter { padding: 60px 20px; }
+      footer { padding: 60px 20px 24px; }
+    }
+    @media (max-width: 480px) {
+      #hero-wrap { height: 240vh; }
+      #hero-video { object-position: 58% center; }
+      #hero-content { padding: 0 20px 100px; }
+      .hero-btns { flex-direction: column; }
+      .hero-btns button { width: 100%; }
+      .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- Scroll Progress -->
+  <div id="scroll-progress"></div>
+
+  <!-- ── NAVBAR ── -->
+  <nav id="navbar">
+    <a class="nav-logo" href="#">
+      <img src="flow-logo.png" alt="Flow K-Beauty" />
+    </a>
+    <ul class="nav-links">
+      <li><a href="#featured">Shop</a></li>
+      <li><a href="#featured">Collections</a></li>
+      <li><a href="#bestsellers">Bestsellers</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#about">Contact</a></li>
+    </ul>
+    <div class="nav-icons">
+      <button aria-label="Search">🔍</button>
+      <button aria-label="Account">👤</button>
+      <button class="cart-btn" id="cart-toggle" aria-label="Cart">
+        🛒
+        <span class="cart-count">3</span>
+      </button>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── MOBILE MENU ── -->
+  <div id="mobile-menu">
+    <a href="#featured">Shop</a>
+    <a href="#featured">Collections</a>
+    <a href="#bestsellers">Bestsellers</a>
+    <a href="#about">About</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#about">Contact</a>
+  </div>
+
+  <!-- ── HERO ── -->
+  <div id="hero-wrap">
+    <div id="hero-sticky">
+      <video id="hero-video" autoplay muted loop playsinline preload="auto">
+        <source src="flow-story.mp4" type="video/mp4" />
+      </video>
+      <div id="hero-content">
+        <p class="hero-discover">Discover</p>
+        <h1>Korean Beauty<br/>Secrets</h1>
+        <p>Premium skincare inspired by Korean innovation and natural ingredients.</p>
+        <div class="hero-btns">
+          <button class="btn-primary" id="hero-shop">Shop Collection</button>
+          <button class="btn-outline">Explore Products</button>
+        </div>
+      </div>
+      <div class="hero-social-proof">
+        <div class="avatar-stack">
+          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#BFA2FF,#6C4EFF);border:2px solid white;"></div>
+          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FFB800,#FF4B6E);border:2px solid white;margin-left:-10px;"></div>
+          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6C4EFF,#4B2AC5);border:2px solid white;margin-left:-10px;"></div>
+        </div>
+        <div class="proof-text"><strong>50,000+</strong> happy customers worldwide</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TRUST BAR ── -->
+  <div id="trust-bar">
+    <div class="trust-bar-inner">
+
+      <div class="trust-item">
+        <svg class="trust-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 3L6 8v10c0 7.18 5.16 13.9 12 15.5C24.84 31.9 30 25.18 30 18V8L18 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M13 18l3.5 3.5L23 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="trust-text-wrap">
+          <span class="trust-title">Authentic Korean Brands</span>
+          <span class="trust-sub">100% genuine products</span>
+        </div>
+      </div>
+
+      <div class="trust-item">
+        <svg class="trust-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="13" stroke="currentColor" stroke-width="2"/>
+          <path d="M18 5v3M18 28v3M5 18h3M28 18h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="18" cy="18" r="5" stroke="currentColor" stroke-width="2"/>
+          <path d="M22.5 9.5l-1.5 2M13.5 26.5l-1.5 2M9.5 13.5l2 1.5M24.5 22.5l2 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <div class="trust-text-wrap">
+          <span class="trust-title">Premium Quality</span>
+          <span class="trust-sub">Carefully curated</span>
+        </div>
+      </div>
+
+      <div class="trust-item">
+        <svg class="trust-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="12" width="20" height="13" rx="2" stroke="currentColor" stroke-width="2"/>
+          <path d="M23 16h4l4 5v4h-8V16z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="9" cy="27" r="2.5" stroke="currentColor" stroke-width="2"/>
+          <circle cx="27" cy="27" r="2.5" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <div class="trust-text-wrap">
+          <span class="trust-title">Fast Delivery</span>
+          <span class="trust-sub">Quick &amp; reliable</span>
+        </div>
+      </div>
+
+      <div class="trust-item">
+        <svg class="trust-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 4C14 8 8 10 8 17c0 5.52 4.48 10 10 10s10-4.48 10-10c0-7-6-9-10-13z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M18 18v-5M18 22v1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="trust-text-wrap">
+          <span class="trust-title">Safe Ingredients</span>
+          <span class="trust-sub">Gentle on skin</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── FEATURED COLLECTION ── -->
+  <section class="product-section" id="featured">
+    <div class="section-top">
+      <h2>Featured Collections</h2>
+      <a href="#" class="view-all">View All</a>
+    </div>
+    <div class="product-grid" id="featured-grid"></div>
+  </section>
+
+  <!-- ── BEST SELLERS ── -->
+  <section class="product-section" id="bestsellers" style="padding-top:0;">
+    <div class="section-top">
+      <h2>Best Sellers</h2>
+      <a href="#" class="view-all">View All</a>
+    </div>
+    <div class="product-grid" id="bestsellers-grid"></div>
+  </section>
+
+  <!-- ── REVIEWS ── -->
+  <section id="reviews">
+    <div class="reviews-header">
+      <div>
+        <h2 style="font-size:clamp(1.6rem,2.5vw,2.2rem);">Loved by Our Customers</h2>
+      </div>
+      <div class="reviews-rating">
+        <span class="rating-big">4.9</span>
+        <div class="rating-meta">
+          <div class="stars-big">★★★★★</div>
+          <p>Based on 2,847 reviews</p>
+        </div>
+      </div>
+    </div>
+    <div class="review-grid" id="review-grid">
+      <!-- Generated by JS -->
+    </div>
+  </section>
+
+
+  <!-- ── K-BEAUTY ROUTINE ── -->
+  <section id="routine">
+    <div class="section-header">
+      <h2>Your Daily <strong>K-Beauty</strong> Routine</h2>
+    </div>
+    <div class="routine-timeline">
+      <div class="routine-step" data-step="1">
+        <div class="step-img-wrap"><img src="cleanse.png" alt="Cleanse" /></div>
+        <div class="step-num">01</div>
+        <div class="step-name">Cleanse</div>
+        <div class="step-desc">Remove impurities and cleanse</div>
+      </div>
+      <div class="routine-step" data-step="2">
+        <div class="step-img-wrap"><img src="tone.png" alt="Tone" /></div>
+        <div class="step-num">02</div>
+        <div class="step-name">Tone</div>
+        <div class="step-desc">Balance and prep your skin</div>
+      </div>
+      <div class="routine-step" data-step="3">
+        <div class="step-img-wrap"><img src="treat.png" alt="Treat" /></div>
+        <div class="step-num">03</div>
+        <div class="step-name">Treat</div>
+        <div class="step-desc">Target concerns with serums</div>
+      </div>
+      <div class="routine-step" data-step="4">
+        <div class="step-img-wrap"><img src="moisturize.png" alt="Moisturize" /></div>
+        <div class="step-num">04</div>
+        <div class="step-name">Moisturize</div>
+        <div class="step-desc">Hydrate and lock in moisture</div>
+      </div>
+      <div class="routine-step" data-step="5">
+        <div class="step-img-wrap"><img src="protect.png" alt="Protect" /></div>
+        <div class="step-num">05</div>
+        <div class="step-name">Protect</div>
+        <div class="step-desc">Shield your skin everyday</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── POWER INGREDIENTS BANNER ── -->
+  <section id="power-banner">
+    <div class="power-inner">
+
+      <!-- Background image -->
+      <img class="power-bg" src="power.png" alt="Korean Ingredients" />
+
+      <!-- Left text overlay -->
+      <div class="power-left">
+        <span class="power-pre">The Power of</span>
+        <div class="power-heading">Korean Ingredients</div>
+        <div class="power-desc">We use powerful yet gentle ingredients from nature to deliver visible results.</div>
+        <button class="power-btn">Learn More</button>
+      </div>
+
+      <!-- Ingredient labels (aligned to the 4 circles in the image) -->
+      <div class="power-labels">
+        <div class="power-label-item">Centella Asiatica</div>
+        <div class="power-label-item">Snail Mucin</div>
+        <div class="power-label-item">Green Tea</div>
+        <div class="power-label-item">Rice Extract</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── SPECIAL OFFER ── -->
+  <section id="offer">
+    <div class="offer-banner">
+
+      <!-- Full-bleed background image -->
+      <img class="offer-img" src="special.png" alt="Special offer products" />
+
+      <!-- Left overlay: text -->
+      <div class="offer-left">
+        <span class="offer-label">Special Offer</span>
+        <div class="offer-heading">Up to 30% OFF</div>
+        <div class="offer-sub">On Selected Items</div>
+        <button class="offer-shop-btn">Shop Now</button>
+      </div>
+
+      <!-- Right overlay: countdown -->
+      <div class="offer-right">
+        <div class="offer-ends-label">Offer ends in</div>
+        <div class="countdown">
+          <div class="count-box">
+            <div class="count-num" id="cd-days">02</div>
+            <div class="count-label">Days</div>
+          </div>
+          <div class="count-box">
+            <div class="count-num" id="cd-hours">14</div>
+            <div class="count-label">Hours</div>
+          </div>
+          <div class="count-box">
+            <div class="count-num" id="cd-mins">35</div>
+            <div class="count-label">Mins</div>
+          </div>
+          <div class="count-box">
+            <div class="count-num" id="cd-secs">48</div>
+            <div class="count-label">Secs</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── ABOUT ── -->
+  <section id="about">
+    <div class="about-card">
+
+      <!-- Left: info -->
+      <div class="about-left">
+        <h2>About Flow K-Beauty</h2>
+        <p>We bring the best of Korean skincare to Fort Lee, NJ. Our mission is to help you feel confident in your skin with high-quality, effective, and gentle products.</p>
+
+        <div class="about-features">
+          <div class="about-feat">
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7v5c0 5.25 3.77 10.16 9 11.36C17.23 22.16 21 17.25 21 12V7L12 2z"/><polyline points="9 12 11 14 15 10"/></svg>
+            </div>
+            <div class="feat-text">
+              <strong>Premium Korean Brands</strong>
+              <span>Carefully selected</span>
+            </div>
+          </div>
+          <div class="about-feat">
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            </div>
+            <div class="feat-text">
+              <strong>Skin Experts</strong>
+              <span>Here to help you find what your skin needs</span>
+            </div>
+          </div>
+          <div class="about-feat">
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+            <div class="feat-text">
+              <strong>Customer First</strong>
+              <span>Your glow is our priority</span>
+            </div>
+          </div>
+        </div>
+
+        <hr class="about-divider" />
+
+        <div class="about-contacts">
+          <div class="about-contact-item">
+            <div class="contact-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <p>241 Main St,<br/>Fort Lee, NJ 07024,<br/>United States</p>
+          </div>
+          <div class="about-contact-item">
+            <div class="contact-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.9.33 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <p>+1 201-535-0151</p>
+          </div>
+          <div class="about-contact-item">
+            <div class="contact-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            </div>
+            <p>V22H+Q7 Fort Lee, New Jersey, USA</p>
+          </div>
+          <div class="about-contact-item">
+            <div class="contact-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <p>Open · Closes 8 PM</p>
+          </div>
+        </div>
+
+        <button class="directions-btn">Directions</button>
+      </div>
+
+      <!-- Right: shop image + map -->
+      <div class="about-right">
+        <div class="about-shop-img">
+          <img src="shop.png" alt="Flow K-Beauty Store" />
+        </div>
+        <div class="about-map">
+          <iframe
+            src="https://www.openstreetmap.org/export/embed.html?bbox=-74.0102%2C40.8489%2C-73.9702%2C40.8700&layer=mapnik&marker=40.8596%2C-73.9902"
+            title="Flow K-Beauty Location"
+            allowfullscreen
+            loading="lazy">
+          </iframe>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── CART DRAWER ── -->
+  <div id="cart-drawer">
+    <div class="cart-handle"></div>
+    <div class="cart-header">
+      <h3>Your Cart (3)</h3>
+      <button class="cart-close" id="cart-close">✕</button>
+    </div>
+    <div class="cart-item">
+      <div class="cart-item-img">
+        <div style="width:56px;height:56px;background:linear-gradient(135deg,var(--lavender),var(--purple));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">✨</div>
+      </div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">Hyaluronic Acid Serum</div>
+        <div style="font-size:.8rem;color:var(--body);">30ml</div>
+        <div class="cart-qty">
+          <button class="qty-btn">−</button>
+          <span style="font-weight:600;">1</span>
+          <button class="qty-btn">+</button>
+        </div>
+      </div>
+      <div style="font-weight:700;color:var(--purple);">$38.00</div>
+    </div>
+    <div class="cart-item">
+      <div class="cart-item-img">
+        <div style="width:56px;height:56px;background:linear-gradient(135deg,#90EE90,#228B22);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">🌿</div>
+      </div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">Centella Calming Cream</div>
+        <div style="font-size:.8rem;color:var(--body);">50ml</div>
+        <div class="cart-qty">
+          <button class="qty-btn">−</button>
+          <span style="font-weight:600;">2</span>
+          <button class="qty-btn">+</button>
+        </div>
+      </div>
+      <div style="font-weight:700;color:var(--purple);">$54.00</div>
+    </div>
+    <div class="cart-total">
+      <span>Subtotal</span>
+      <span id="cart-subtotal">$92.00</span>
+    </div>
+    <button class="checkout-btn">Proceed to Checkout →</button>
+  </div>
+
+  <!-- ── NEWSLETTER ── -->
+  <section id="newsletter">
+    <h2>Stay Updated With<br/>Exclusive Offers</h2>
+    <p>Subscribe to receive skincare tips, new arrivals and members-only discounts straight to your inbox.</p>
+    <div class="nl-form">
+      <input type="email" placeholder="Enter your email address" />
+      <button>Subscribe</button>
+    </div>
+    <div class="nl-perks">
+      <div class="nl-perk">✓ 10% off your first order</div>
+      <div class="nl-perk">✓ Weekly skincare tips</div>
+      <div class="nl-perk">✓ Exclusive member discounts</div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="flow-logo.png" alt="Flow K-Beauty" />
+        <p>Premium Korean skincare for the modern beauty enthusiast. Rooted in K-beauty science, crafted for every skin type.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram">📷</a>
+          <a href="#" aria-label="TikTok">🎵</a>
+          <a href="#" aria-label="YouTube">▶️</a>
+          <a href="#" aria-label="Pinterest">📌</a>
+        </div>
+        <div class="footer-trust-badges">
+          <div class="ftb">🔒 SSL Secure</div>
+          <div class="ftb">✓ Dermatologist Tested</div>
+          <div class="ftb">🌿 Cruelty-Free</div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>SHOP</h4>
+        <ul>
+          <li><a href="#">New Arrivals</a></li>
+          <li><a href="#">Bestsellers</a></li>
+          <li><a href="#">Serums</a></li>
+          <li><a href="#">Moisturisers</a></li>
+          <li><a href="#">Sunscreens</a></li>
+          <li><a href="#">Sets &amp; Kits</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>COLLECTIONS</h4>
+        <ul>
+          <li><a href="#">Glow Essentials</a></li>
+          <li><a href="#">Anti-Aging</a></li>
+          <li><a href="#">Sensitive Skin</a></li>
+          <li><a href="#">Brightening</a></li>
+          <li><a href="#">Hydration</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>COMPANY</h4>
+        <ul>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Sustainability</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>SUPPORT</h4>
+        <ul>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Shipping &amp; Returns</a></li>
+          <li><a href="#">Track Order</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">Skin Quiz</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Flow K-Beauty. All rights reserved.</span>
+      <div class="footer-bottom-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Cookie Settings</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- GSAP + ScrollTrigger + Lenis -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.3.23/dist/lenis.min.js"></script>
+
+  <script>
+  // ── PRODUCT DATA ──
+  const featuredProducts = [
+    { name: 'Time Revolution Serum', sub: 'Hyaluronic + B5', price: '$24.90', img: 'featured1.png' },
+    { name: 'Vita C Sun Cream',      sub: 'SPF 50+ PA++++',  price: '$22.90', img: 'featured2.png' },
+    { name: 'Night Moisturizer',     sub: 'Probiotics + Ceramide', price: '$28.90', img: 'featured3.png' },
+    { name: 'AHA BHA Toner',         sub: 'Clarifying Solution',   price: '$18.90', img: 'featured4.png' },
+    { name: 'Centella Ampoule',      sub: 'Soothing Effect',       price: '$21.90', img: 'featured5.png' },
+  ];
+
+  const bestsellerProducts = [
+    { name: 'Night Repair Ampoule',  sub: 'Extreme Biome 77.2',    price: '$36.90', img: 'best1.png' },
+    { name: 'Cica Centella Ampoule', sub: 'Calming & Repairing',   price: '$27.90', img: 'best2.png' },
+    { name: 'Rice Brightening Cream',sub: 'Glow & Moisture',       price: '$24.90', img: 'best3.png' },
+    { name: 'Madagascar Centella',   sub: '100% Pure Centella',    price: '$31.90', img: 'best4.png' },
+    { name: 'Daily SPF 50+ Sun',     sub: 'PA++++ Sun Protection', price: '$19.90', img: 'best5.png' },
+  ];
+
+  const heartSVG = `<svg viewBox="0 0 24 24" fill="none" stroke="#6C4EFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+
+  function renderProducts(products, containerId) {
+    const grid = document.getElementById(containerId);
+    products.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'product-card';
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(30px)';
+      card.innerHTML = `
+        <div class="product-img">
+          <img src="${p.img}" alt="${p.name}" loading="lazy" />
+          <button class="wish-btn" aria-label="Wishlist">${heartSVG}</button>
+        </div>
+        <div class="product-info">
+          <h4>${p.name}</h4>
+          <div class="sub">${p.sub}</div>
+          <div class="product-price">
+            <span class="price">${p.price}</span>
+            ${p.old ? `<span class="price-old">${p.old}</span>` : ''}
+          </div>
+          <button class="add-cart-btn" onclick="addToCart(this)">Add to cart</button>
+        </div>`;
+      grid.appendChild(card);
+    });
+  }
+  renderProducts(featuredProducts, 'featured-grid');
+  renderProducts(bestsellerProducts, 'bestsellers-grid');
+
+  // ── REVIEWS DATA ──
+  const reviews = [
+    { name: 'Sarah M.', loc: 'New York, USA', text: '"This serum transformed my skin completely. After just two weeks I can see a dramatic difference in radiance and texture. I\'ve tried so many products but nothing comes close!"', stars: 5 },
+    { name: 'Ji-Yeon K.', loc: 'Seoul, South Korea', text: '"Authentic K-Beauty at its finest. The Hyaluronic Acid serum keeps my skin hydrated all day long even in the dry winter months. Will repurchase forever."', stars: 5 },
+    { name: 'Emma L.', loc: 'London, UK', text: '"The packaging is luxurious and the results are real. My redness has calmed down significantly and my skin tone is so much more even. Highly recommend!"', stars: 5 },
+    { name: 'Priya S.', loc: 'Mumbai, India', text: '"Finally found skincare that works for my sensitive skin without irritation. The Centella cream is a dream — calming, hydrating and so gentle."', stars: 5 },
+  ];
+  const reviewGrid = document.getElementById('review-grid');
+  reviews.slice(0, 3).forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'review-card';
+    card.innerHTML = `
+      <div class="review-avatar">
+        <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--lavender),var(--purple));display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:white;">👤</div>
+        <div>
+          <div class="reviewer-name">${r.name}</div>
+          <div class="reviewer-loc">${r.loc}</div>
+          <div style="color:var(--gold);font-size:.8rem;">${'★'.repeat(r.stars)}</div>
+        </div>
+      </div>
+      <div class="review-text">${r.text}</div>`;
+    reviewGrid.appendChild(card);
+  });
+
+
+  // ── LENIS SMOOTH SCROLL ──
+  const lenis = new Lenis({ lerp: 0.08, duration: 1.4, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => lenis.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+
+  // ── CURSOR ──
+  const cursor = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursor-ring');
+  let mx = 0, my = 0;
+  document.addEventListener('mousemove', (e) => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+    gsap.to(cursorRing, { left: mx, top: my, duration: .18, ease: 'power2.out' });
+  });
+  document.querySelectorAll('button, a, .product-card').forEach(el => {
+    el.addEventListener('mouseenter', () => { gsap.to(cursorRing, { scale: 2, opacity: .8, duration: .2 }); });
+    el.addEventListener('mouseleave', () => { gsap.to(cursorRing, { scale: 1, opacity: .5, duration: .2 }); });
+  });
+
+  // ── SCROLL PROGRESS BAR ──
+  const progressBar = document.getElementById('scroll-progress');
+  lenis.on('scroll', ({ progress }) => {
+    progressBar.style.width = (progress * 100) + '%';
+  });
+
+  // ── HERO VIDEO SCRUB ──
+  const heroVideo = document.getElementById('hero-video');
+  heroVideo.addEventListener('loadedmetadata', () => {
+    heroVideo.pause();
+    ScrollTrigger.create({
+      trigger: '#hero-wrap',
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate: (self) => {
+        const t = self.progress * heroVideo.duration;
+        if (isFinite(t)) heroVideo.currentTime = t;
+      }
+    });
+  });
+
+  // ── HERO CONTENT ENTRANCE (plays on load) ──
+  gsap.timeline({ delay: .3 })
+    .from('.hero-discover',    { opacity: 0, y: 24, duration: .7, ease: 'power2.out' })
+    .from('#hero-content h1',  { opacity: 0, y: 48, duration: .8, ease: 'power3.out' }, '-=.4')
+    .from('#hero-content p',   { opacity: 0, y: 24, duration: .7, ease: 'power2.out' }, '-=.4')
+    .from('.hero-btns',        { opacity: 0, y: 16, duration: .6, ease: 'power2.out' }, '-=.3')
+    .from('.hero-social-proof',{ opacity: 0, y: 16, duration: .5, ease: 'power2.out' }, '-=.2');
+
+  // ── HERO CONTENT PARALLAX ON SCROLL ──
+  gsap.to('#hero-content', {
+    y: -80, opacity: 0,
+    scrollTrigger: { trigger: '#hero-wrap', start: 'top top', end: '25% top', scrub: 1 }
+  });
+
+
+  // ── SCROLL REVEAL ──
+  function revealOnScroll(selector, stagger = 0.12) {
+    gsap.utils.toArray(selector).forEach((el, i) => {
+      gsap.fromTo(el,
+        { opacity: 0, y: 40 },
+        { opacity: 1, y: 0, duration: .8, ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' },
+          delay: i * stagger * 0.5
+        }
+      );
+    });
+  }
+  revealOnScroll('.product-card', 0.08);
+  revealOnScroll('.review-card', 0.15);
+  revealOnScroll('.routine-step', 0.12);
+  revealOnScroll('#about .about-img, #about .about-info', 0.15);
+
+  // ── ROUTINE STEPS SCROLL ACTIVATION ──
+  const steps = document.querySelectorAll('.routine-step');
+  steps.forEach((step, i) => {
+    ScrollTrigger.create({
+      trigger: step,
+      start: 'top 70%',
+      onEnter: () => {
+        steps.forEach(s => s.classList.remove('active'));
+        step.classList.add('active');
+      }
+    });
+  });
+
+  // ── CART DRAWER ──
+  const cartDrawer = document.getElementById('cart-drawer');
+  document.getElementById('cart-toggle').addEventListener('click', () => {
+    cartDrawer.classList.toggle('open');
+  });
+  document.getElementById('cart-close').addEventListener('click', () => {
+    cartDrawer.classList.remove('open');
+  });
+
+  // ── MOBILE MENU ──
+  const navToggle = document.getElementById('nav-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  navToggle.addEventListener('click', () => {
+    const isOpen = navToggle.classList.toggle('open');
+    mobileMenu.classList.toggle('open', isOpen);
+    navToggle.setAttribute('aria-expanded', isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      navToggle.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', false);
+      document.body.style.overflow = '';
+    });
+  });
+  function addToCart(btn) {
+    const originalText = btn.textContent;
+    btn.textContent = '✓ Added!';
+    btn.style.background = 'var(--purple)';
+    btn.style.color = 'white';
+    gsap.from(btn, { scale: .9, duration: .2, ease: 'back.out' });
+    setTimeout(() => {
+      btn.textContent = originalText;
+      btn.style.background = '';
+      btn.style.color = '';
+    }, 1500);
+  }
+
+  // ── COUNTDOWN TIMER ──
+  function startCountdown(d, h, m, s) {
+    let total = d * 86400 + h * 3600 + m * 60 + s;
+    const tick = () => {
+      if (total <= 0) return;
+      const days = String(Math.floor(total / 86400)).padStart(2, '0');
+      const hrs  = String(Math.floor((total % 86400) / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+      const secs = String(total % 60).padStart(2, '0');
+      document.getElementById('cd-days').textContent  = days;
+      document.getElementById('cd-hours').textContent = hrs;
+      document.getElementById('cd-mins').textContent  = mins;
+      document.getElementById('cd-secs').textContent  = secs;
+      total--;
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+  startCountdown(2, 14, 35, 48);
+
+
+  // ── NAVBAR SCROLL STYLE ──
+  ScrollTrigger.create({
+    start: 'top -80',
+    onUpdate: (self) => {
+      const nb = document.getElementById('navbar');
+      if (self.direction === 1 && window.scrollY > 80) {
+        nb.style.background = 'rgba(250,248,255,.96)';
+        nb.style.boxShadow = '0 4px 24px rgba(27,19,63,.08)';
+      } else if (window.scrollY < 80) {
+        nb.style.background = 'rgba(250,248,255,.72)';
+        nb.style.boxShadow = 'none';
+      }
+    }
+  });
+
+  // ── HERO BUTTONS ──
+  document.getElementById('hero-shop').addEventListener('click', () => {
+    lenis.scrollTo('#featured', { duration: 1.5, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+  });
+
+  ScrollTrigger.refresh();
+  </script>
+</body>
+</html>
